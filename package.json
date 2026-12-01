@@ -1,0 +1,20 @@
+{
+    "name": "cours-ci",
+    "version": "0.0.0",
+    "private": true,
+    "description": "Atelier 1 - Contributions communautaires en CI/CD",
+    "license": "MIT",
+    "engines": {
+        "node": ">=22"
+    },
+    "scripts": {
+        "lint": "eslint .",
+        "test": "node --test \"test/unit/**/*.test.js\"",
+        "test:e2e": "node test/e2e/run.js"
+    },
+    "devDependencies": {
+        "eslint": "^9.39.5",
+        "globals": "^17.14.0",
+        "playwright": "1.49"
+    }
+}
