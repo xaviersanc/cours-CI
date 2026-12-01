@@ -1,0 +1,36 @@
+# Dépendances
+node_modules/
+.npm/
+
+# Variables d'environnement et secrets (OWASP A02/A05)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Tests et qualité : captures, rapports, caches
+test-results/
+playwright-report/
+.eslintcache
+coverage/
+
+# Claude Code : réglages locaux
+.claude/settings.local.json
+.claude/projects/
+
+# Journaux
+*.log
+npm-debug.log*
+
+# Fichiers temporaires
+*.bak
+*.old
+*.orig
+*.tmp
+*.swp
+
+# Système et éditeur
+.DS_Store
+Thumbs.db
+desktop.ini
