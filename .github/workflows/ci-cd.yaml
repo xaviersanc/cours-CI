@@ -6,10 +6,20 @@ on:
   pull_request:
     branches: [main]
 
+# Moindre privilège : le jeton GitHub ne peut que lire le dépôt.
+permissions:
+  contents: read
+
+# Une nouvelle exécution sur la même branche annule la précédente.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  # Intégration Continue (Tests & Lint)
+  # Intégration continue : audit des dépendances, lint, tests unitaires et tests d'intégration.
   ci:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v4
@@ -18,25 +28,44 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
-      - name: Installer les dépendances
-        # Utilise "npm ci" uniquement si tu as un fichier package-lock.json dans ton repo
-        run: npm install
+      - name: Installer les dépendances (versions figées par package-lock.json)
+        run: npm ci
 
-      - name: Vérifier la qualité du code (Lint)
-        run: npx eslint .
+      - name: Auditer les dépendances
+        run: npm audit --audit-level=high
 
-      - name: Lancer les tests
+      - name: Vérifier la qualité du code (lint)
+        run: npm run lint
+
+      - name: Lancer les tests unitaires
         run: npm test
 
-  # Déploiement Continu (uniquement sur push vers main si la CI réussit)
+      - name: Installer Chromium pour les tests d'intégration
+        run: npx playwright install --with-deps chromium
+
+      - name: Lancer les tests d'intégration
+        run: npm run test:e2e
+
+      - name: Conserver les captures des tests d'intégration en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resultats-e2e
+          path: test-results/e2e/
+          retention-days: 7
+
+  # Déploiement continu : uniquement après un push sur main, si la CI a réussi.
   cd:
     needs: ci
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v4
 
       - name: Déployer
-        run: echo "Ajouter ici la commande de déploiement (ex: GitHub Pages, Vercel, Docker...)"
+        # Cible de déploiement à choisir (GitHub Pages, Netlify…) : cette étape ne déploie encore rien.
+        run: echo "Aucun déploiement configuré pour l'instant."

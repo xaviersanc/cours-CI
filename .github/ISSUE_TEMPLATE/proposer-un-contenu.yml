@@ -1,0 +1,49 @@
+name: Proposer un contenu
+description: Proposer un article, un cours ou un sujet de forum, ou demander un cours qui manque.
+title: "[Proposition] "
+labels: [proposition]
+body:
+  - type: dropdown
+    id: rubrique
+    attributes:
+      label: Rubrique
+      options:
+        - Articles
+        - Cours
+        - Forum
+    validations:
+      required: true
+  - type: input
+    id: titre
+    attributes:
+      label: Titre envisagé
+      placeholder: Débuter avec Git
+    validations:
+      required: true
+  - type: textarea
+    id: resume
+    attributes:
+      label: Résumé
+      description: Ce que le contenu expliquera, et à qui il s'adresse.
+    validations:
+      required: true
+  - type: dropdown
+    id: difficulte
+    attributes:
+      label: Difficulté visée (cours uniquement)
+      options:
+        - "1 - Débutant"
+        - "2 - Intermédiaire"
+        - "3 - Avancé"
+        - Sans objet
+  - type: textarea
+    id: sources
+    attributes:
+      label: Sources
+      description: Documentation officielle, articles de référence…
+  - type: checkboxes
+    id: redaction
+    attributes:
+      label: Rédaction
+      options:
+        - label: Je souhaite rédiger ce contenu moi-même
