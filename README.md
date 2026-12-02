@@ -19,7 +19,19 @@ Pull&Share is a community-driven, static website that supports people learning t
 
 ## Maquette
 
-_À compléter._
+Static, single-page mockup: [`mockup/index.html`](mockup/index.html). It is a full-screen site (no window frame) with a Discord-like layout (topic avatars, channels, member list) in a Windows 7 Aero style (glossy buttons, soft blue gradients, Segoe UI). Navigation works without JavaScript.
+
+Two kinds of channels:
+
+- **Article channels**, displayed as a 3-column grid of cards. Opening a card shows the article:
+  - `# Articles`: news, information, fun.
+  - `# Cours`: learning content, each course rated from 1 to 3 stars.
+- **Forums** (`# help-beginners`, `# show-your-project`, ...), free-form. Opening a post shows a Discord/Reddit-like conversation: the original post, then replies sorted by community votes (up/down arrows, "Top answer" tag).
+
+Forum names and contents are examples.
+
+![Courses](mockup/screenshot.png)
+![Conversation](mockup/conversation.png)
 
 ## Processus de contribution
 

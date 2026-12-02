@@ -4,13 +4,13 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { ROOT } = require("../harness");
 
-// Test de fumée : la page d'accueil se charge sans erreur JS. Ignoré tant que le site n'existe pas (index.html).
+// Test de fumée : la page d'accueil se charge sans erreur JS. Cible la maquette ; ignoré si elle est absente.
 module.exports = {
     title: "Page d'accueil",
-    skip: () => !fs.existsSync(path.join(ROOT, "index.html")),
+    skip: () => !fs.existsSync(path.join(ROOT, "mockup", "index.html")),
     async run({ page, baseUrl, expect, step, shot }) {
-        await step("chargement de /", async () => {
-            const response = await page.goto(`${baseUrl}/`);
+        await step("chargement de /mockup/", async () => {
+            const response = await page.goto(`${baseUrl}/mockup/`);
             expect(response && response.ok(), "la page d'accueil doit répondre 200");
         });
         await step("titre non vide", async () => {
