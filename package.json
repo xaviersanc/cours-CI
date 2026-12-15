@@ -2,12 +2,14 @@
     "name": "cours-ci",
     "version": "0.0.0",
     "private": true,
-    "description": "Atelier 1 - Contributions communautaires en CI/CD",
+    "description": "Pull&Share - site communautaire statique (ateliers 1 et 2 du cours CI/CD)",
     "license": "MIT",
     "engines": {
         "node": ">=22"
     },
     "scripts": {
+        "build": "node scripts/build.js",
+        "check:content": "node scripts/check-content.js",
         "lint": "eslint .",
         "test": "node --test \"test/unit/**/*.test.js\"",
         "test:e2e": "node test/e2e/run.js"
@@ -16,5 +18,8 @@
         "eslint": "^9.39.5",
         "globals": "^17.14.0",
         "playwright": "1.55.1"
+    },
+    "dependencies": {
+        "markdown-it": "15.1.0"
     }
 }

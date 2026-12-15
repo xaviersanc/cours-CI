@@ -39,8 +39,14 @@ jobs:
       - name: Vérifier la qualité du code (lint)
         run: npm run lint
 
+      - name: Valider le format des contributions
+        run: npm run check:content
+
       - name: Lancer les tests unitaires
         run: npm test
+
+      - name: Vérifier que le site se génère
+        run: npm run build
 
       - name: Installer Chromium pour les tests d'intégration
         run: npx playwright install --with-deps chromium
@@ -57,15 +63,44 @@ jobs:
           retention-days: 7
 
   # Déploiement continu : uniquement après un push sur main, si la CI a réussi.
+  # Génère le site (dist/) puis le publie sur GitHub Pages.
   cd:
     needs: ci
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
+    # Droits supplémentaires limités à ce job : publier sur Pages.
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Récupérer le code
         uses: actions/checkout@v4
 
-      - name: Déployer
-        # Cible de déploiement à choisir (GitHub Pages, Netlify…) : cette étape ne déploie encore rien.
-        run: echo "Aucun déploiement configuré pour l'instant."
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installer les dépendances (versions figées par package-lock.json)
+        run: npm ci
+
+      - name: Générer le site dans dist/
+        run: npm run build
+
+      - name: Configurer GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Publier le dossier dist/ comme artefact Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+      - name: Déployer sur GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

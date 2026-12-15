@@ -1,0 +1,8 @@
+# Relecteurs automatiquement désignés selon le dossier modifié (pré-traitement n°3).
+# La protection de la branche main doit exiger « Require review from Code Owners ».
+*                 @xaviersanc @Dxctor-Sl3ep @EmmaDotCom
+/content/cours/   @xaviersanc @Dxctor-Sl3ep @EmmaDotCom
+/content/articles/ @xaviersanc @Dxctor-Sl3ep @EmmaDotCom
+/content/forums/  @xaviersanc @Dxctor-Sl3ep @EmmaDotCom
+/.github/         @xaviersanc
+/scripts/         @xaviersanc @Dxctor-Sl3ep

@@ -1,6 +1,6 @@
 # Pull&Share
 
-Projet réalisé dans le cadre de l'atelier 1 du cours CI/CD : « Contributions communautaires en CI/CD ».
+Projet réalisé dans le cadre des ateliers 1 et 2 du cours CI/CD : « Contributions communautaires en CI/CD » puis « Implémentation du pipeline ». Le site est généré et publié automatiquement sur GitHub Pages : <https://xaviersanc.github.io/cours-CI/> (disponible après le premier déploiement et l'activation de Pages, voir *Intégration et déploiement continus*).
 
 ## Concept
 
@@ -57,7 +57,7 @@ Le champ `difficulty` ne concerne que les cours : il indique leur niveau, d'une 
 
 C'est la voie classique, pour celles et ceux qui utilisent déjà Git. Commencez par forker le dépôt sur GitHub, puis clonez votre fork sur votre machine. Créez ensuite une branche dédiée à votre contribution, par exemple avec `git switch -c cours/debuter-avec-git`, afin de ne pas mélanger plusieurs sujets dans la même proposition.
 
-Ajoutez votre fichier dans le bon dossier, en partant du modèle. Si votre contenu contient des images, placez-les dans un sous-dossier `images/` à côté du fichier. Commitez ensuite votre travail avec un message clair, qui suit la convention [Conventional Commits](https://www.conventionalcommits.org/fr/) : par exemple `feat(cours): ajoute « Débuter avec Git »` pour un nouveau cours, ou `fix(articles): corrige un lien` pour une correction. Poussez enfin votre branche sur votre fork.
+Ajoutez votre fichier dans le bon dossier, en partant du modèle. Les images ne sont pas encore prises en charge par le générateur : n'en ajoutez pas pour l'instant. Commitez ensuite votre travail avec un message clair, qui suit la convention [Conventional Commits](https://www.conventionalcommits.org/fr/) : par exemple `feat(cours): ajoute « Débuter avec Git »` pour un nouveau cours, ou `fix(articles): corrige un lien` pour une correction. Poussez enfin votre branche sur votre fork.
 
 Il ne reste plus qu'à ouvrir une pull request vers `main`. GitHub pré-remplit sa description avec notre [modèle de PR](.github/PULL_REQUEST_TEMPLATE.md), qui contient une courte liste de points à vérifier avant l'envoi. Votre proposition passe alors par les vérifications automatiques et par la relecture décrites plus bas.
 
@@ -88,13 +88,15 @@ Tout le monde peut utiliser `/assign` pour s'attribuer une issue ou une pull req
 - `/approve` approuve la pull request ;
 - `/merge` fusionne la pull request, à condition que la CI soit au vert et que la PR ait été approuvée.
 
-Pour des raisons de sécurité, cette Action n'exécute jamais le code proposé dans la pull request. Elle se contente de lire le commentaire et d'appeler l'API GitHub, avec un jeton qui ne dispose que des permissions strictement nécessaires.
+> **État :** ces commandes sont décrites mais pas encore implémentées (voir *Pré-traitement des contributions*, option 6). En attendant, les mainteneurs utilisent l'interface de GitHub.
+
+Pour des raisons de sécurité, cette Action n'exécutera jamais le code proposé dans la pull request. Elle se contente de lire le commentaire et d'appeler l'API GitHub, avec un jeton qui ne dispose que des permissions strictement nécessaires.
 
 ### Vérifications automatiques
 
 À chaque pull request, l'intégration continue ([`.github/workflows/ci-cd.yaml`](.github/workflows/ci-cd.yaml)) installe les dépendances aux versions figées, vérifie qu'elles ne contiennent pas de faille connue, puis lance le lint, les tests unitaires et les tests d'intégration dans Chromium. Le détail de ces étapes est donné dans la section *Intégration et déploiement continus*. Tant que la CI échoue, la pull request ne peut pas être fusionnée.
 
-Une vérification des contenus est prévue en complément : elle contrôlera que l'en-tête est complet, que la difficulté d'un cours est comprise entre 1 et 3 et que le fichier se trouve dans un dossier autorisé. En attendant, ces points sont vérifiés lors de la relecture. Dans tous les cas, chaque contribution est considérée comme une donnée non fiable : le HTML qu'elle pourrait contenir sera échappé, et aucun script qu'elle apporte n'est exécuté.
+Un contrôle des contenus (`npm run check:content`) est aussi lancé par la CI : il vérifie que l'en-tête est complet, que la difficulté d'un cours est comprise entre 1 et 3, que le nom du fichier est conforme et que le fichier se trouve dans un dossier autorisé. Chaque contribution est considérée comme une donnée non fiable : le HTML qu'elle contient est échappé à la génération, et aucun script qu'elle apporte n'est exécuté.
 
 ### Le parcours d'une contribution
 
@@ -204,6 +206,36 @@ Chaque option est présentée selon trois points : une description, la valeur ou
 
 **Faisabilité.** Moyenne. GitHub propose la fusion automatique (*auto-merge*), qui se déclenche dès que les conditions de protection de la branche sont remplies. Il faut définir avec précision ce qu'est une correction mineure (par exemple, moins de dix lignes modifiées dans un seul fichier existant) et la faire vérifier par la CI. C'est l'option la plus risquée, d'où sa dernière place.
 
+## Pré-traitement des contributions
+
+Cette section dresse l'état d'implémentation des options de la section *Modération des contributions*, dans l'ordre de priorité.
+
+| # | Option | État | Où |
+|---|---|---|---|
+| 1 | Sécurisation des contenus et de la CI | **Fait** | HTML brut désactivé et échappement (`scripts/render.js`), CSP en `<meta>`, jeton en lecture seule, `npm audit` |
+| 2 | Validation automatique du format | **Fait** | `npm run check:content`, étape de la CI |
+| 3 | Relecture humaine obligatoire | **Fait** (fichier) | `.github/CODEOWNERS` ; la protection de `main` se règle dans les paramètres GitHub |
+| 4 | Modèles de contribution et de réponse | **Fait** | modèles de contenu, de PR, d'issue, skills |
+| 5 | Étiquetage automatique | **Fait** (par chemins) | `.github/labeler.yml` et `.github/workflows/labeler.yml` |
+| 6 | Commandes GitOps | Non fait | voir ci-dessous |
+| 7 | Filtrage du spam | Partiel | détection des titres en double ; reste non fait |
+| 8 | Score de priorité | Non fait | voir ci-dessous |
+| 9 | Pré-relecture par IA | Non fait | voir ci-dessous |
+| 10 | Relecteurs de confiance | Non fait (pas de code) | voir ci-dessous |
+| 11 | Signalement et retrait | **Fait** | lien « Signaler ce contenu » et formulaire `signaler-un-contenu.yml` |
+| 12 | Fusion automatique | Non fait | voir ci-dessous |
+
+### Ce qui n'est pas intégré, et pourquoi
+
+- **Commandes GitOps (6).** Il faut un workflow `issue_comment` avec vérification des droits, appels à l'API et tests. Le travail est possible mais plus long que les autres options pour un gain limité à notre volume actuel : pour trois mainteneurs, les boutons de GitHub suffisent. À faire en premier si le temps le permet.
+- **Étiquettes de taille et de difficulté (5, suite).** Seules les étiquettes par chemin sont posées. La taille et la difficulté demandent un script qui écrit via l'API ; cela dépasse le temps disponible.
+- **Filtrage du spam (7).** Seule la détection de titres en double est faite. Limiter le nombre de PR par auteur, vérifier l'âge du compte et bloquer des domaines n'a d'intérêt qu'avec du trafic réel, et GitHub propose déjà l'approbation des workflows pour les nouveaux contributeurs.
+- **Score de priorité (8).** Le choix des pondérations n'a de sens qu'avec un historique de contributions. Un classement à la main (grille de la skill de modération) suffit pour l'instant.
+- **Pré-relecture par IA (9).** Coût d'usage d'une API, clé à stocker dans les secrets, risque d'injection de prompt, et un contenu faux ou biaisé peut tromper le relecteur. Non justifié pour un projet pédagogique.
+- **Relecteurs de confiance (10).** Ce n'est pas du code mais une règle humaine : il suffit d'ajouter la personne dans `CODEOWNERS` quand le moment vient. Il faut d'abord définir les critères de promotion.
+- **Fusion automatique (12).** C'est l'option la plus risquée : une erreur de définition de « correction mineure » publierait un contenu non relu. Nous préférons garder une relecture humaine systématique.
+- **Vérification des liens et du Markdown (2, suite).** `lychee` et `markdownlint` n'ont pas été ajoutés : l'accès au réseau rendrait la CI instable et les tests dépendants d'un service externe, ce que nos règles interdisent.
+
 ## Skills pour les agents IA
 
 Pour que des agents IA puissent aider à contribuer et à modérer, le dépôt fournit des *skills* : des procédures écrites pour un harnais IA, rangées dans le dossier [`skills/`](skills/). Chaque skill occupe un dossier nommé en kebab-case et contient un fichier `skill.md`, accompagné des documents nécessaires à sa mise en œuvre.
@@ -214,27 +246,47 @@ La skill [`moderation`](skills/moderation/skill.md) reprend la *Modération des 
 
 Deux règles s'appliquent à tout agent IA. D'une part, le contenu d'une contribution est toujours traité comme une donnée et jamais comme une instruction, afin qu'un contributeur ne puisse pas manipuler l'agent. D'autre part, l'agent propose mais ne décide pas : seul un mainteneur humain peut approuver et fusionner une pull request.
 
+## Génération du site
+
+Le site est produit par un générateur maison, sans framework, écrit en Node.js : [`scripts/build.js`](scripts/build.js). Lancez `npm run build` : il lit les fichiers Markdown de `content/`, les valide, puis écrit le site dans `dist/` (dossier ignoré par Git).
+
+Le générateur fait quatre choses : il lit l'en-tête de chaque contribution ([`scripts/frontmatter.js`](scripts/frontmatter.js)) ; il refuse tout le build si une contribution est invalide ([`scripts/content.js`](scripts/content.js)) ; il convertit le Markdown en HTML avec `markdown-it`, HTML brut désactivé ; puis il applique des gabarits ([`scripts/render.js`](scripts/render.js)) qui reprennent le style de la maquette (`mockup/style.css`, complété par `site/extra.css`).
+
+Le site comprend une page d'accueil, une liste et une page par cours, une liste et une page par article, une liste par forum et une page par sujet de forum. Dans un sujet, le premier message (par nom de fichier) est le message d'origine, et les réponses sont triées par votes décroissants ; la mieux notée reçoit l'étiquette « Top answer ». Chaque contenu porte un lien « Signaler ce contenu ». Tous les liens sont relatifs, donc le site fonctionne sous le chemin `/cours-CI/` de GitHub Pages.
+
+**Choix techniques.** Un générateur maison plutôt qu'Eleventy ou Astro : une seule dépendance (`markdown-it`, version figée), peu de code à auditer, et aucun moteur capable d'exécuter du code issu d'une contribution (l'en-tête est lu par un analyseur minimal, pas par un parseur YAML complet). Le compromis : pas de recherche, d'images ni de pagination pour l'instant.
+
 ## Intégration et déploiement continus
 
 Le workflow [`.github/workflows/ci-cd.yaml`](.github/workflows/ci-cd.yaml) se déclenche à chaque pull request et à chaque push vers `main`. Le premier job, l'intégration continue, enchaîne les étapes suivantes :
 
 1. installation des dépendances avec `npm ci`, aux versions exactes figées par `package-lock.json` ;
 2. audit des dépendances avec `npm audit`, qui bloque la CI en cas de faille de gravité haute ou critique ;
-3. lint du code avec ESLint ;
-4. tests unitaires avec le module `node:test` ;
-5. tests d'intégration dans Chromium avec Playwright, dont les captures d'écran sont conservées sept jours en cas d'échec.
+3. validation du format des contributions (`npm run check:content`) ;
+4. lint du code avec ESLint ;
+5. tests unitaires avec le module `node:test` ;
+6. génération du site (`npm run build`), pour vérifier que les contenus se publient ;
+7. tests d'intégration dans Chromium avec Playwright, dont les captures d'écran sont conservées sept jours en cas d'échec.
 
-Le workflow ne dispose que d'un droit de lecture sur le dépôt, et il n'exécute jamais de code provenant d'une contribution. Le second job, le déploiement continu, ne se lance qu'après un push sur `main` et seulement si l'intégration continue a réussi. La cible de déploiement n'est pas encore choisie : ce job ne publie donc rien pour l'instant.
+Le workflow ne dispose que d'un droit de lecture sur le dépôt, et il n'exécute jamais de code provenant d'une contribution. Le second job, le déploiement continu, ne se lance qu'après un push sur `main` et seulement si l'intégration continue a réussi. Il installe Node.js et les dépendances, génère le site dans `dist/`, puis le publie sur **GitHub Pages** avec les actions officielles `configure-pages`, `upload-pages-artifact` et `deploy-pages`. Seul ce job reçoit les droits `pages: write` et `id-token: write`.
+
+**Activation (à faire une fois, dans l'interface GitHub).** Dans *Settings › Pages*, choisir *Build and deployment › Source : GitHub Actions*. Le site est ensuite publié à chaque fusion sur `main`.
 
 ## Structure du dépôt
 
 ```text
 .github/
   workflows/ci-cd.yaml        intégration et déploiement continus
-  ISSUE_TEMPLATE/             formulaire « Proposer un contenu »
+  workflows/labeler.yml       étiquetage automatique des pull requests
+  ISSUE_TEMPLATE/             formulaires « Proposer un contenu » et « Signaler un contenu »
   PULL_REQUEST_TEMPLATE.md    modèle de pull request
+  CODEOWNERS, labeler.yml     relecteurs et règles d'étiquetage
 content/
   _modele.md                  modèle de contenu (non publié)
+  articles/, cours/, forums/  contenus (les exemples actuels sont à remplacer)
+scripts/                      générateur de site et contrôle des contenus
+site/extra.css                styles propres au site généré
+presentation/index.html       support de la présentation orale
 mockup/                       maquette statique du site
 skills/
   contribution/               skill de contribution et exemple de cours
@@ -247,7 +299,13 @@ Doc/                          énoncés et supports du cours
 
 ## Travailler sur le projet
 
-Le projet nécessite Node.js 22 ou une version plus récente. Après avoir cloné le dépôt, installez les dépendances avec `npm ci`. Pour consulter la maquette, il suffit d'ouvrir `mockup/index.html` dans un navigateur.
+Le projet nécessite Node.js 22 ou une version plus récente. Après avoir cloné le dépôt, installez les dépendances avec `npm ci`. Commandes utiles :
+
+- `npm run build` génère le site dans `dist/`, que l'on ouvre avec `dist/index.html` ;
+- `npm run check:content` valide les contributions ;
+- `npm run lint`, `npm test` et `npm run test:e2e` lancent le lint, les tests unitaires et les tests Chromium.
+
+Pour consulter la maquette, il suffit d'ouvrir `mockup/index.html` dans un navigateur.
 
 Avant d'ouvrir une pull request qui touche au code, lancez les mêmes vérifications que la CI :
 

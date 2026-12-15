@@ -1,0 +1,19 @@
+# Étiquetage automatique selon les fichiers modifiés (pré-traitement n°5).
+cours:
+  - changed-files:
+      - any-glob-to-any-file: "content/cours/**"
+articles:
+  - changed-files:
+      - any-glob-to-any-file: "content/articles/**"
+forum:
+  - changed-files:
+      - any-glob-to-any-file: "content/forums/**"
+site:
+  - changed-files:
+      - any-glob-to-any-file: ["scripts/**", "site/**"]
+ci:
+  - changed-files:
+      - any-glob-to-any-file: ".github/**"
+skills:
+  - changed-files:
+      - any-glob-to-any-file: "skills/**"

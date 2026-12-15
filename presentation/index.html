@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+    <title>Pull&amp;Share - Présentation de l'atelier 2</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section class="slide">
+    <h1>Pull&amp;Share</h1>
+    <p class="sub">Un site communautaire statique, alimenté par Git et l'intégration continue</p>
+    <p>Atelier 2 - Implémentation du pipeline<br>Mathias D. · Xavier S. · Emma G.</p>
+    <p class="sub">Défilez ou utilisez les flèches haut/bas pour changer de diapositive.</p>
+</section>
+
+<section class="slide">
+    <h2>1. Le sujet du site</h2>
+    <div class="cols">
+        <ul>
+            <li>Apprendre à programmer, avec des contenus écrits <strong>par la communauté</strong></li>
+            <li>Des <strong>cours</strong> notés de 1 à 3 étoiles</li>
+            <li>Des <strong>articles</strong> d'actualité</li>
+            <li>Des <strong>forums</strong> d'entraide, réponses classées par votes</li>
+            <li>Aucun serveur, aucune base de données : <strong>site statique</strong></li>
+        </ul>
+        <img src="../mockup/screenshot.png" alt="Maquette du salon des cours">
+    </div>
+</section>
+
+<section class="slide">
+    <h2>2. Processus de contribution</h2>
+    <p>Une contribution = un fichier Markdown = une <strong>pull request</strong>. Personne ne publie sur <code>main</code>.</p>
+    <div class="cols">
+        <div class="box"><h3>1. Fork + PR</h3>Pour les habitués de Git.</div>
+        <div class="box"><h3>2. Édition en ligne</h3>Depuis le navigateur, sans rien installer.</div>
+        <div class="box"><h3>3. Issue « Proposer un contenu »</h3>Une idée, sans rédaction. Liste de souhaits.</div>
+        <div class="box"><h3>4. Commandes GitOps</h3>Relecture pilotée par commentaires (décrite, pas encore codée).</div>
+    </div>
+</section>
+
+<section class="slide">
+    <h2>Le parcours d'une contribution</h2>
+    <div class="flow">
+        <div class="box">Pull request</div><span class="arrow">&rarr;</span>
+        <div class="box">CI : validation, lint, tests</div><span class="arrow">&rarr;</span>
+        <div class="box">Relecture humaine</div><span class="arrow">&rarr;</span>
+        <div class="box">Fusion sur <code>main</code></div><span class="arrow">&rarr;</span>
+        <div class="box">Génération + GitHub Pages</div>
+    </div>
+    <p>Si la CI échoue, l'auteur corrige et pousse un nouveau commit.</p>
+</section>
+
+<section class="slide">
+    <h2>3. Pré-traitements : implémentés</h2>
+    <ul>
+        <li><span class="ok">Sécurisation</span> : HTML brut échappé, CSP, jeton en lecture seule, <code>npm audit</code></li>
+        <li><span class="ok">Validation du format</span> : en-tête, difficulté 1-3, nom de fichier, emplacement, doublons</li>
+        <li><span class="ok">Relecture obligatoire</span> : <code>CODEOWNERS</code></li>
+        <li><span class="ok">Modèles</span> de contenu, de PR et d'issue</li>
+        <li><span class="ok">Étiquetage automatique</span> par dossier modifié</li>
+        <li><span class="ok">Signalement</span> : lien « Signaler ce contenu » sur chaque page</li>
+    </ul>
+</section>
+
+<section class="slide">
+    <h2>3. Pré-traitements : non intégrés, et pourquoi</h2>
+    <ul>
+        <li><span class="ko">Commandes GitOps</span> : workflow <code>issue_comment</code> à écrire et tester ; gain faible avec 3 mainteneurs</li>
+        <li><span class="ko">Pré-relecture par IA</span> : coût, clé d'API, injection de prompt</li>
+        <li><span class="ko">Fusion automatique</span> : risque de publier sans relecture</li>
+        <li><span class="ko">Score de priorité</span> : il faut un historique pour régler les pondérations</li>
+        <li><span class="ko">Anti-spam avancé</span> : utile seulement avec du trafic réel</li>
+        <li><span class="ko">Vérification des liens</span> : dépend du réseau, donc CI instable</li>
+    </ul>
+</section>
+
+<section class="slide">
+    <h2>4. Pipeline et génération</h2>
+    <div class="flow">
+        <div class="box"><code>content/*.md</code></div><span class="arrow">&rarr;</span>
+        <div class="box"><code>npm run build</code><br>Node.js + markdown-it</div><span class="arrow">&rarr;</span>
+        <div class="box"><code>dist/</code></div><span class="arrow">&rarr;</span>
+        <div class="box">GitHub Pages</div>
+    </div>
+    <ul>
+        <li>Générateur maison : une seule dépendance, versions figées</li>
+        <li>Build refusé si une contribution est invalide</li>
+        <li>Workflow : job <code>ci</code>, puis job <code>cd</code> uniquement sur <code>main</code></li>
+        <li>Droits Pages limités au seul job de déploiement</li>
+    </ul>
+</section>
+
+<section class="slide">
+    <h2>4. Difficultés rencontrées et solutions</h2>
+    <ul>
+        <li><strong>Contenu non fiable (XSS)</strong> : parseur d'en-tête minimal (pas de YAML complet), <code>html: false</code>, test avec une contribution piégée</li>
+        <li><strong>Site sous <code>/cours-CI/</code></strong> : tous les liens sont relatifs</li>
+        <li><strong>Étiquetage des PR de forks</strong> : <code>pull_request_target</code> donne un jeton en écriture ; sûr car le workflow ne récupère jamais le code de la PR</li>
+        <li><strong>Pas d'en-têtes HTTP sur Pages</strong> : CSP en <code>&lt;meta&gt;</code>, <code>nosniff</code> impossible</li>
+        <li><strong>Tests</strong> : Chromium de Playwright absent, repli sur Edge</li>
+    </ul>
+</section>
+
+<section class="slide">
+    <h1>Démonstration</h1>
+    <p class="sub">Une contribution, de la pull request au site en ligne.</p>
+    <p>Merci ! Des questions ?</p>
+</section>
+</body>
+</html>

@@ -14,7 +14,7 @@ const common = {
 
 module.exports = [
     { linterOptions: { reportUnusedDisableDirectives: "error" } },
-    { ignores: ["node_modules/**", "Doc/**", "test-results/**", "coverage/**"] },
+    { ignores: ["node_modules/**", "Doc/**", "test-results/**", "coverage/**", "dist/**"] },
     {
         // Règles de CLAUDE.md (NASA « Power of 10 » adaptées).
         files: ["**/*.js"],

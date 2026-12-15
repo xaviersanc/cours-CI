@@ -1,0 +1,32 @@
+name: Signaler un contenu
+description: Signaler une erreur, un contenu obsolète, un plagiat ou un propos inapproprié sur une page publiée.
+title: "[Signalement] "
+labels: [signalement]
+body:
+  - type: input
+    id: contenu
+    attributes:
+      label: Fichier concerné
+      description: Chemin du contenu (pré-rempli par le lien « Signaler ce contenu » du site).
+      placeholder: content/cours/2026-12-10-debuter-avec-git.md
+    validations:
+      required: true
+  - type: dropdown
+    id: motif
+    attributes:
+      label: Motif
+      options:
+        - Erreur
+        - Contenu obsolète
+        - Plagiat
+        - Propos inappropriés
+        - Autre
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Détails
+      description: Expliquez le problème, et proposez une correction si possible.
+    validations:
+      required: true

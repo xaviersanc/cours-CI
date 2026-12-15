@@ -1,0 +1,19 @@
+/* Support de présentation : diapositives en défilement vertical (scroll-snap), sans JavaScript. */
+html { scroll-snap-type: y mandatory; }
+body { margin: 0; font: 22px/1.45 "Segoe UI", Tahoma, Arial, sans-serif; color: #1e1e1e; background: #dfe9f6; }
+.slide { min-height: 100vh; scroll-snap-align: start; box-sizing: border-box; padding: 48px 72px; display: flex; flex-direction: column; justify-content: center; background: linear-gradient(180deg, #f7faff, #dbe7f7); border-bottom: 4px solid #7da2ce; }
+.slide h1 { font-size: 52px; margin: 0 0 12px; color: #1b3f73; }
+.slide h2 { font-size: 36px; margin: 0 0 20px; color: #1b3f73; }
+.slide h3 { margin: 0 0 6px; color: #1b3f73; font-size: 24px; }
+.slide ul { margin: 0; padding-left: 28px; }
+.slide li { margin-bottom: 8px; }
+.sub { color: #6d6d6d; font-size: 20px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+.box { background: #fff; border: 1px solid #c5d2e3; border-radius: 6px; padding: 14px 18px; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.ok { color: #1e7a3c; font-weight: 600; }
+.ko { color: #a33; font-weight: 600; }
+.flow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 12px 0 20px; }
+.flow .box { padding: 10px 14px; font-weight: 600; }
+.flow .arrow { font-size: 30px; color: #3c7fb1; }
+img { max-width: 100%; border: 1px solid #8e8f8f; border-radius: 4px; }
+code { font-family: Consolas, "Courier New", monospace; background: #eef3fa; padding: 0 4px; }

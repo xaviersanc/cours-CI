@@ -41,3 +41,26 @@ test(".gitignore exclut les secrets", () => {
     assert.match(ignore, /^\.env$/m);
     assert.match(ignore, /^node_modules\/$/m);
 });
+
+// Livrables de l'atelier 2 : génération, déploiement Pages, pré-traitements.
+const readRepo = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), "utf8");
+
+test("atelier 2 : le workflow génère le site et le déploie sur GitHub Pages", () => {
+    const workflow = readRepo(".github", "workflows", "ci-cd.yaml");
+    for (const needle of ["npm run build", "actions/upload-pages-artifact", "actions/deploy-pages", "pages: write", "check:content"]) {
+        assert.ok(workflow.includes(needle), `ci-cd.yaml doit contenir ${needle}`);
+    }
+});
+
+test("atelier 2 : pré-traitements en place (CODEOWNERS, labeler, signalement)", () => {
+    for (const file of [".github/CODEOWNERS", ".github/labeler.yml", ".github/workflows/labeler.yml", ".github/ISSUE_TEMPLATE/signaler-un-contenu.yml"]) {
+        assert.ok(fs.existsSync(path.join(ROOT, file)), `fichier manquant : ${file}`);
+    }
+});
+
+test("atelier 2 : le README documente la génération et les pré-traitements non retenus", () => {
+    const readme = readRepo("README.md");
+    for (const section of ["Génération du site", "Pré-traitement des contributions"]) {
+        assert.match(readme, new RegExp(`^## ${section}`, "m"), `rubrique manquante : ${section}`);
+    }
+});
