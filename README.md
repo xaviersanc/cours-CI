@@ -1,6 +1,6 @@
 # Pull&Share
 
-Projet réalisé dans le cadre des ateliers 1 et 2 du cours CI/CD : « Contributions communautaires en CI/CD » puis « Implémentation du pipeline ». Le site est généré et publié automatiquement sur GitHub Pages : <https://xaviersanc.github.io/cours-CI/> (disponible après le premier déploiement et l'activation de Pages, voir *Intégration et déploiement continus*).
+Projet réalisé dans le cadre des ateliers 1 et 2 du cours CI/CD : « Contributions communautaires en CI/CD » puis « Implémentation du pipeline ». Le site est généré et publié automatiquement sur GitHub Pages : <https://xaviersanc.github.io/cours-CI/> (voir *Intégration et déploiement continus*).
 
 ## Concept
 
@@ -286,7 +286,7 @@ content/
   articles/, cours/, forums/  contenus (les exemples actuels sont à remplacer)
 scripts/                      générateur de site et contrôle des contenus
 site/extra.css                styles propres au site généré
-presentation/index.html       support de la présentation orale
+presentation/                   support de la présentation orale et notes
 mockup/                       maquette statique du site
 skills/
   contribution/               skill de contribution et exemple de cours
