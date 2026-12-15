@@ -1,0 +1,42 @@
+name: CI / CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # Intégration Continue (Tests & Lint)
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Installer les dépendances
+        # Utilise "npm ci" uniquement si tu as un fichier package-lock.json dans ton repo
+        run: npm install
+
+      - name: Vérifier la qualité du code (Lint)
+        run: npx eslint .
+
+      - name: Lancer les tests
+        run: npm test
+
+  # Déploiement Continu (uniquement sur push vers main si la CI réussit)
+  cd:
+    needs: ci
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Déployer
+        run: echo "Ajouter ici la commande de déploiement (ex: GitHub Pages, Vercel, Docker...)"
