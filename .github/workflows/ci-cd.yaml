@@ -18,7 +18,7 @@ concurrency:
 jobs:
   # Intégration continue : audit des dépendances, lint, tests unitaires et tests d'intégration.
   ci:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Récupérer le code
