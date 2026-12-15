@@ -9,6 +9,8 @@ node_modules/
 *.pem
 *.key
 
+ATELIER2.md
+
 # Tests et qualité : captures, rapports, caches
 test-results/
 playwright-report/
@@ -34,3 +36,6 @@ npm-debug.log*
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Site généré (produit par npm run build)
+dist/

@@ -1,0 +1,22 @@
+name: Étiquetage des pull requests
+
+# pull_request_target donne un jeton en écriture, y compris pour les forks. C'est sûr ici car le workflow
+# ne récupère JAMAIS le code de la PR (pas de checkout) : actions/labeler lit seulement la liste des fichiers via l'API.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  labeler:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Étiqueter selon les fichiers modifiés
+        uses: actions/labeler@v5
+        with:
+          configuration-path: .github/labeler.yml
+          sync-labels: true

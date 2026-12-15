@@ -1,0 +1,12 @@
+/* Compléments pour le site généré (le reste vient de mockup/style.css). */
+.shell.site { grid-template-columns: 220px 1fr; height: auto; min-height: 100vh; }
+.site .main { min-height: 100vh; }
+.site .content { overflow-y: visible; }
+.brand a { color: inherit; text-decoration: none; }
+.empty { color: var(--muted); font-style: italic; }
+.lead { font-size: 14px; max-width: 680px; }
+.report { margin-top: 24px; font-size: 11px; }
+.reading pre { background: #f3f7fc; border: 1px solid var(--soft-line); border-radius: 4px; padding: 8px; overflow-x: auto; }
+.reading code { font-family: Consolas, "Courier New", monospace; }
+.votes-count { color: var(--muted); font-size: 11px; margin-left: 8px; }
+@media (max-width: 900px) { .shell.site { grid-template-columns: 170px 1fr; } }
